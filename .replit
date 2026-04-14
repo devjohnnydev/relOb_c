@@ -1,0 +1,56 @@
+modules = ["web", "python-3.11", "nodejs-20"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["cairo", "cargo", "fontconfig", "freetype", "fribidi", "gdk-pixbuf", "ghostscript", "glib", "glibcLocales", "harfbuzz", "lcms2", "libffi", "libiconv", "libimagequant", "libjpeg", "libpng", "libtiff", "libwebp", "libxcrypt", "openjpeg", "openssl", "pango", "pkg-config", "postgresql", "rustc", "shared-mime-info", "tcl", "tk", "zlib"]
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "main:app"]
+build = ["echo", "No build required"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Flask Server"
+
+[[workflows.workflow]]
+name = "Flask Server"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main.py"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[agent]
+integrations = ["flask_google_oauth:1.0.0", "python_openai:1.0.0", "python_database:1.0.0"]
+expertMode = true
+
+[userenv]
+
+[userenv.shared]
+GOOGLE_CLIENT_ID = "94376096098-rghkj8oi39vgf8p2cpf3j73dverl7gds.apps.googleusercontent.com"
+GOOGLE_PROJECT_ID = "deft-orb-481501-m1"
+GMAIL_EMAIL = "relatorioselpconsultoria@gmail.com"
+RESEND_FROM_EMAIL = "relatorios@elpconsultoria.eng.br"
+FIREBASE_AUTH_DOMAIN = "elp1-4fdcf.firebaseapp.com"
+FIREBASE_PROJECT_ID = "elp1-4fdcf"
+FIREBASE_STORAGE_BUCKET = "elp1-4fdcf.firebasestorage.app"
+FIREBASE_MESSAGING_SENDER_ID = "835450930128"
+FIREBASE_APP_ID = "1:835450930128:web:e859fe5117c1cce848efd5"
+FIREBASE_VAPID_KEY = "OhnuqtvhtJboWm7pOVjgAvt5hFtZFxt-CycNjVZILZ8"
