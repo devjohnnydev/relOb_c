@@ -22,7 +22,8 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
+attached_assets/client_secret_*.json
+.env
 # Virtual environments
 venv/
 ENV/
