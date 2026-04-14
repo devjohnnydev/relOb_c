@@ -557,8 +557,16 @@ if os.environ.get("RAILWAY_ENVIRONMENT") or (os.environ.get("DATABASE_URL") and 
                             if result:
                                 logging.info(f"✅ Alembic version atual: {result[0]}")
                     else:
-                        # Tabela alembic_version não existe - será criada pelo Alembic
-                        logging.info("ℹ️ Alembic version table will be created by migration system")
+                        # Tabela alembic_version não existe, mas banco já existe
+                        logging.info("ℹ️ Tabela alembic_version não existe, mas o banco possui tabelas.")
+                        logging.info("ℹ️ Inserindo stamp do Alembic inicial para evitar erro DuplicateTable (265f97ab88c1).")
+                        try:
+                            with db.engine.begin() as connection:
+                                connection.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL, CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"))
+                                connection.execute(text("INSERT INTO alembic_version (version_num) VALUES ('265f97ab88c1')"))
+                            logging.info("✅ Stamp inicial do Alembic aplicado com sucesso.")
+                        except Exception as create_stamp_error:
+                            logging.warning(f"⚠️ Falha ao criar stamp do Alembic: {create_stamp_error}")
 
             except Exception as migration_fix_error:
                 logging.warning(f"⚠️ Migration fix attempt failed: {migration_fix_error}")
