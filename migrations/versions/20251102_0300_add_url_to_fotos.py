@@ -18,9 +18,14 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Adicionar coluna url à tabela fotos_relatorio
+    # Adicionar coluna url à tabela fotos_relatorio se não existir
+    conn = op.get_bind()
+    inspector = sa.inspect(conn)
+    fotos_columns = [col['name'] for col in inspector.get_columns('fotos_relatorio')]
+    
     with op.batch_alter_table('fotos_relatorio', schema=None) as batch_op:
-        batch_op.add_column(sa.Column('url', sa.Text(), nullable=True))
+        if 'url' not in fotos_columns:
+            batch_op.add_column(sa.Column('url', sa.Text(), nullable=True))
 
 
 def downgrade() -> None:
